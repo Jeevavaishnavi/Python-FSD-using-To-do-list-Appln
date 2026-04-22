@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TASK.OS — Intelligent Task Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Ambient Background -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="noise-overlay"></div>
+  </div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-mark">T</span>
+      <span class="logo-text">TASK<em>.OS</em></span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button class="nav-btn active" data-filter="all" onclick="setFilter('all', this)">
+        <span class="nav-icon">◈</span>
+        <span>All Tasks</span>
+        <span class="nav-count" id="count-all">0</span>
+      </button>
+      <button class="nav-btn" data-filter="today" onclick="setFilter('today', this)">
+        <span class="nav-icon">◉</span>
+        <span>Today</span>
+        <span class="nav-count" id="count-today">0</span>
+      </button>
+      <button class="nav-btn" data-filter="pending" onclick="setFilter('pending', this)">
+        <span class="nav-icon">◎</span>
+        <span>Pending</span>
+        <span class="nav-count" id="count-pending">0</span>
+      </button>
+      <button class="nav-btn" data-filter="overdue" onclick="setFilter('overdue', this)">
+        <span class="nav-icon">⬡</span>
+        <span>Overdue</span>
+        <span class="nav-count" id="count-overdue">0</span>
+      </button>
+      <button class="nav-btn" data-filter="completed" onclick="setFilter('completed', this)">
+        <span class="nav-icon">◆</span>
+        <span>Completed</span>
+        <span class="nav-count" id="count-completed">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-categories">
+      <p class="sidebar-label">Categories</p>
+      <div class="category-tags">
+        <span class="cat-tag" style="--c:#f97316" onclick="filterByCategory('Work')">Work</span>
+        <span class="cat-tag" style="--c:#8b5cf6" onclick="filterByCategory('Personal')">Personal</span>
+        <span class="cat-tag" style="--c:#06b6d4" onclick="filterByCategory('Health')">Health</span>
+        <span class="cat-tag" style="--c:#ec4899" onclick="filterByCategory('Finance')">Finance</span>
+        <span class="cat-tag" style="--c:#10b981" onclick="filterByCategory('Study')">Study</span>
+      </div>
+    </div>
+
+    <div class="sidebar-progress">
+      <p class="sidebar-label">Today's Progress</p>
+      <div class="progress-ring-wrap">
+        <svg class="progress-ring" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+          <circle cx="40" cy="40" r="34" fill="none" stroke="url(#ringGrad)" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="213.6"
+            id="progressCircle" transform="rotate(-90 40 40)"/>
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4ade80"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="progress-text">
+          <span id="progressPct">0%</span>
+          <small>done</small>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="date-display">
+          <span class="date-day" id="dateDay"></span>
+          <span class="date-full" id="dateFull"></span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <input type="text" id="searchInput" placeholder="Search tasks…" oninput="handleSearch(this.value)" />
+          <span class="search-icon">⌕</span>
+        </div>
+        <button class="sort-btn" onclick="cycleSortMode()" title="Sort">
+          <span id="sortLabel">↕ Sort</span>
+        </button>
+        <button class="add-task-btn" onclick="openModal()">
+          <span>+</span> New Task
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Stats -->
+    <section class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-num" id="statTotal">0</span>
+        <span class="stat-label">Total</span>
+        <div class="stat-line" style="background:linear-gradient(90deg,#6366f1,#8b5cf6)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="statToday">0</span>
+        <span class="stat-label">Today</span>
+        <div class="stat-line" style="background:linear-gradient(90deg,#06b6d4,#3b82f6)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="statOverdue">0</span>
+        <span class="stat-label">Overdue</span>
+        <div class="stat-line" style="background:linear-gradient(90deg,#f97316,#ef4444)"></div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num" id="statDone">0</span>
+        <span class="stat-label">Done</span>
+        <div class="stat-line" style="background:linear-gradient(90deg,#10b981,#4ade80)"></div>
+      </div>
+    </section>
+
+    <!-- Task Board -->
+    <section class="board-section">
+      <div class="board-header">
+        <h2 class="board-title" id="boardTitle">All Tasks</h2>
+        <div class="view-toggle">
+          <button class="view-btn active" id="viewList" onclick="setView('list', this)" title="List View">≡</button>
+          <button class="view-btn" id="viewGrid" onclick="setView('grid', this)" title="Grid View">⊞</button>
+        </div>
+      </div>
+
+      <div class="task-list" id="taskList">
+        <!-- Tasks rendered here -->
+      </div>
+
+      <div class="empty-state" id="emptyState" style="display:none">
+        <div class="empty-icon">◈</div>
+        <p>No tasks found</p>
+        <small>Create your first task to get started</small>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add/Edit Task Modal -->
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle">New Task</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editId" />
+
+        <div class="field-group">
+          <label>Task Title</label>
+          <input type="text" id="taskTitle" placeholder="What needs to be done?" class="field-input" />
+        </div>
+
+        <div class="field-group">
+          <label>Description <span class="optional">optional</span></label>
+          <textarea id="taskDesc" placeholder="Add details, notes or context…" class="field-input" rows="3"></textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field-group">
+            <label>Due Date</label>
+            <input type="date" id="taskDate" class="field-input" />
+          </div>
+          <div class="field-group">
+            <label>Priority</label>
+            <div class="priority-picker">
+              <button class="pri-btn" data-p="low" onclick="setPriority('low',this)">Low</button>
+              <button class="pri-btn active" data-p="medium" onclick="setPriority('medium',this)">Med</button>
+              <button class="pri-btn" data-p="high" onclick="setPriority('high',this)">High</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Category</label>
+          <div class="cat-picker">
+            <button class="cat-btn active" data-cat="Work" onclick="setCategory('Work',this)">Work</button>
+            <button class="cat-btn" data-cat="Personal" onclick="setCategory('Personal',this)">Personal</button>
+            <button class="cat-btn" data-cat="Health" onclick="setCategory('Health',this)">Health</button>
+            <button class="cat-btn" data-cat="Finance" onclick="setCategory('Finance',this)">Finance</button>
+            <button class="cat-btn" data-cat="Study" onclick="setCategory('Study',this)">Study</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Tags <span class="optional">comma separated</span></label>
+          <input type="text" id="taskTags" placeholder="e.g. urgent, review, client" class="field-input" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="saveTask()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
